@@ -1,9 +1,7 @@
-You will need to add a Kinesis catalog to Presto by adding this line to ``${PRESTO_HOME}/etc/config.properties``.
+## Overview
 
-    datasources=jmx,hive,kinesis
-
-Next, to configure the Kinesis Connector, create a catalog properties file
- ``etc/catalog/kinesis.properties`` with the following contents,
+To configure the Kinesis Connector, create a catalog properties file
+ ``etc/catalog/kinesis.properties`` with the following contents at a minimum,
  replacing the properties as appropriate.
  
     connector.name=kinesis
@@ -11,7 +9,9 @@ Next, to configure the Kinesis Connector, create a catalog properties file
     kinesis.access-key=<amazon-access-key> (optional)
     kinesis.secret-key=<amazon-secret-key> (optional)
 
-The access and secret keys are optional. If they are not provided, the default credentials chain will be used to access the kinesis streams. The following configuration properties are available :
+The access and secret keys are optional. If they are not provided, the default credentials chain will be used to access the kinesis streams. 
+
+The following configuration properties are available :
 
 |Property Name|Description|
 |-------------|-----------|
@@ -37,7 +37,7 @@ If no table description file exists, the table name is used as the stream
 name on Kinesis and no data columns are mapped into the table. The table will
 contain all internal columns (see below).
 
-This property is required; there is no defualt and at least one table must be
+This property is required; there is no default and at least one table must be
 defined.
 
 ## kinesis.default-schema
@@ -50,7 +50,7 @@ This property is optional; the default is ``default``.
 ## kinesis.table-description-dir
 
 References a folder within Presto deployment that holds one or more JSON
-files (must end wiht ``.json``) which contain table description files.
+files (must end with ``.json``) which contain table description files.
 
 This property is optional; the default is ``etc/kinesis``.
 
@@ -141,11 +141,10 @@ For each defined table, the connector maintains the following columns:
 |-----------|-----------------|-----------------|
 |``_shard_id``|           VARCHAR|   ID of the Kinesis stream shard which contains this row|
 |``_shard_sequence_id``|  VARCHAR|   Sequence id within the Kinesis shard for this row|
-|``_segment_start``|      VARCHAR|   Lowest sequence id in the segment (inclusive) which contains this row. This sequence id is shrard specific|
+|``_segment_start``|      VARCHAR|   Lowest sequence id in the segment (inclusive) which contains this row. This sequence id is shard specific|
 |``_segment_end``|        VARCHAR|   Highest sequence id in the segment (exclusive) which contains this row. The sequence id is shard specific. If stream is open, then this is not defined|
 |``_segment_count``|      BIGINT|    Running count of for the current row within the segment|
-|``_message_valid``|      BOOLEAN|   True if the decoder could decode the message successfully for this row. When false, data columns mapped f
-rom the message should be treated as invalid|
+|``_message_valid``|      BOOLEAN|   True if the decoder could decode the message successfully for this row. When false, data columns mapped from the message should be treated as invalid|
 |``_message``|            VARCHAR|   Message bytes as an UTF-8 encoded string|
 |``_message_length``|     BIGINT|    Number of bytes in the message|
 |``_partition_key``|      VARCHAR|   Partition Key bytes as an UTF-8 encoded string|
