@@ -163,6 +163,7 @@ For each defined table, the connector maintains the following columns:
 |``_message_valid``|      BOOLEAN|   True if the decoder could decode the message successfully for this row. When false, data columns mapped from the message should be treated as invalid|
 |``_message``|            VARCHAR|   Message bytes as an UTF-8 encoded string|
 |``_message_length``|     BIGINT|    Number of bytes in the message|
+|``_message_timestamp``|     BIGINT|    Approximate arrival time of the message (milliseconds since epoch)|
 |``_partition_key``|      VARCHAR|   Partition Key bytes as an UTF-8 encoded string|
 
 For tables without a table definition file, the ``_message_valid`` column will
