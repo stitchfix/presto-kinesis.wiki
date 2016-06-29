@@ -2,7 +2,13 @@
 
 Kinesis streams stores data as stream of bytes and leaves it to producers and
 consumers to define how a message should be interpreted. For Presto, this data
-must be mapped into columns to allow queries against the data.
+must be mapped into columns to allow queries against the data.  The JSON table definition files
+take care of this mapping.
+
+These files can be stored in one of two places:
+* A defined location on Amazon S3
+* Local filesystem on each node
+We prefer the first choice, since it's easier to keep individual Presto nodes up to date.
 
 ## Table Definition
 
