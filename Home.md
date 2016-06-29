@@ -17,3 +17,22 @@ Amazon AWS SDK has changed (now on 1.11.x, was on 1.9.x when original connector 
 * Added more configuration properties, and exposed the session variables to Presto
 * Enable the other field decoders to be used with the JSON row decoder
 
+## Local notes
+
+### Amazon S3 Table Definitions
+
+The server will check the S3 directory for changes (new or updated files) every 10 minutes.  If new tables are added or existing tables are updated, the server will update its internal table definitions.
+
+Amazon bucket and folder used for table definitions:
+* Bucket : stitchfix.aa.config
+* Folder : tools/presto-kinesis
+* Full URL: s3://stitchfix.aa.config/tools/presto-kinesis
+
+### Reading from S3
+
+Kinesis streams are read with a combination of: 1) obtaining an initial shard iterator, and 2) a series of getRecords calls to retrieve a batch of records.  There are many types of shard iterators, and these define the starting point for reading records.  By default, the connector will start reading from 24 hours before the current date (using the AT_TIMESTAMP shard iterator type).  It moves forward in time from there until: 1) there are no more records, OR, 2) Presto figures out it does not need to read any more (ex: LIMIT query).
+
+But when should we stop reading from the stream?  Records are added all of the time, and if we keep reading forever the query will never come back with an answer!  The Kinesis API provides a "milliseconds behind latest" parameter so we know if we have caught up.  We stop reading whenever we get close enough to the current time. 
+
+More details on the Kinesis API: [Kinesis Consumers](http://docs.aws.amazon.com/streams/latest/dev/developing-consumers-with-sdk.html)
+
