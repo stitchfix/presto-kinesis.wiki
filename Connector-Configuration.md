@@ -1,44 +1,33 @@
 ## Overview
 
-To configure the Kinesis Connector, create a catalog properties file
- ``etc/catalog/kinesis.properties`` with the following contents at a minimum,
- replacing the properties as appropriate.
+To configure the Kinesis Connector, create a catalog properties file ``etc/catalog/kinesis.properties`` with the following contents at a minimum, replacing the properties as appropriate.  Note that most properties do have reasonable defaults but the ones below will probably be changed more often.
  
     connector.name=kinesis
-    kinesis.table-names=table1,table2
+    kinesis.default-schema=default
     kinesis.access-key=<amazon-access-key> (optional)
     kinesis.secret-key=<amazon-secret-key> (optional)
+    kinesis.table-description-dir=etc/kinesis/  (if reading table definitions locally)
+    kinesis.table-descriptions-s3=s3://your.bucket/your/folder/path (if reading table definitions from S3)
 
-The access and secret keys are optional. If they are not provided, the default credentials chain will be used to access the kinesis streams. 
+The access and secret keys are optional. If they are not provided, the default credentials chain will be used to access the kinesis streams (ex: instance provider credentials). 
 
 The following configuration properties are available :
 
 |Property Name|Description|
 |-------------|-----------|
-|``kinesis.table-names``| List of all the tables provided by the catalog|
 |``kinesis.default-schema``| Default schema name for tables|
 |``kinesis.table-description-dir``|Directory containing table description files|
+|``kinesis.table-descriptions-s3``|Amazon S3 bucket URL with table description files.  Leave blank to read from the directory on the server.|
 |``kinesis.access-key``| Access key to aws account|
 |``kinesis.secret-key``|Secret key to aws account|
 |``kinesis.hide-internal-columns``|Controls whether internal columns are part of the table schema or not|
 |``kinesis.aws-region``|Aws region to be used to read kinesis stream from|
-|``kinesis.batch-size``|Maximum number of records to return. Maximum Limit 10000|
-|``kinesis.fetch-attempts``|Attempts to be made to fetch data from kinesis streams|
-|``kinesis.sleep-time``|Time till which thread sleep waiting to make next attempt to fetch data|
-
-## kinesis.table-names
-
-Comma-separated list of all tables provided by this catalog. A table name
-can be unqualified (simple name) and will be put into the default schema
-(see below) or qualified with a scheme name (``<schema-name>.<table-name>``).
-
-For each table defined here, a table description file (see below) may exist.
-If no table description file exists, the table name is used as the stream
-name on Kinesis and no data columns are mapped into the table. The table will
-contain all internal columns (see below).
-
-This property is required; there is no default and at least one table must be
-defined.
+|``kinesis.batch-size``|Maximum number of records to return in one batch. Maximum Limit 10000|
+|``kinesis.fetch-attempts``|Read attempts made when no records returned and not caught up|
+|``kinesis.max-batches``|Maximum batches to read from Kinesis in one single query|
+|``kinesis.sleep-time``|Time for thread to sleep waiting to make next attempt to fetch batch|
+|``kinesis.iter-from-timestamp``|Begin iterating from a given timestamp instead of the trim horizon (true by default)|
+|``kinesis.iter-offset-seconds``|Number of seconds before current time to start iterating|
 
 ## kinesis.default-schema
 
@@ -53,6 +42,14 @@ References a folder within Presto deployment that holds one or more JSON
 files (must end with ``.json``) which contain table description files.
 
 This property is optional; the default is ``etc/kinesis``.
+
+## kinesis.table-descriptions-s3
+
+An S3 URL giving the location of the JSON table description files.  When this is given, S3 will be used
+as the source of table description files and ``table-description-dir`` is ignored.  The S3 bucket and folder will be checked every 10 minutes for updates and changed files.
+
+This property is optional; the default is blank, which means ``table-description-dir`` will be the source of
+the table definitions.
 
 ## kinesis.access-key
 
@@ -109,13 +106,19 @@ This field is optional; the default value is ``10000``.
 
 ## kinesis.fetch-attempts
 
-Defines number of failed attempts to be made to fetch data from Kinesis Streams. If first attempt returns
-non empty records, then no further attempts are made.
+Defines number of attempts made to read a batch from Kinesis Streams when no records are returned and the
+"millis behind latest" parameter shows we are not yet caught up.  When records are returned no additional
+attempts are necessary.
 
-> It has been found that sometimes ``GetRecordResult`` returns empty records, when shard is not empty. That is why multiple attempts need
- to be made.
+> It has been found that sometimes ``GetRecordResult`` returns empty records, when shard is not empty. That is why multiple attempts need to be made.
 
-This field is optional; the default value is ``3``.
+This field is optional; the default value is ``2``.
+
+## kinesis.max-batches
+
+The maximum number of batches to read in a single query.
+
+The default value is 1000.  
 
 ## kinesis.sleep-time
 
@@ -123,6 +126,19 @@ Defines the milliseconds for which thread needs to sleep between get-record-atte
 to fetch data. The quantity should be followed by 'ms' string.
 
 This field is optional; the default value is ``1000ms``.
+
+## iter-from-timestamp
+
+Use an initial shard iterator type of ``AT_TIMESTAMP`` starting ``iterOffsetSeconds`` before the current time.
+When this is false, an iterator type of ``TRIM_HORIZON`` will be used, meaning it will start from the oldest record in the stream.
+
+The default is true.
+
+## iter-offset-seconds
+
+When ``iterFromTimestamp`` is true, the shard iterator will start at ``iter-offset-seconds before the current time.
+
+The default is 86400 seconds or 24 hours.
 
 ## kinesis.hide-internal-columns
 
