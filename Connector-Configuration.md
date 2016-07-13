@@ -18,8 +18,8 @@ The following configuration properties are available :
 |``kinesis.default-schema``| Default schema name for tables|
 |``kinesis.table-description-dir``|Directory containing table description files|
 |``kinesis.table-descriptions-s3``|Amazon S3 bucket URL with table description files.  Leave blank to read from the directory on the server.|
-|``kinesis.access-key``| Access key to aws account|
-|``kinesis.secret-key``|Secret key to aws account|
+|``kinesis.access-key``|Access key to aws account or blank to use default provider chain|
+|``kinesis.secret-key``|Secret key to aws account or blank to use default provider chain|
 |``kinesis.hide-internal-columns``|Controls whether internal columns are part of the table schema or not|
 |``kinesis.aws-region``|Aws region to be used to read kinesis stream from|
 |``kinesis.batch-size``|Maximum number of records to return in one batch. Maximum Limit 10000|
@@ -163,7 +163,7 @@ For each defined table, the connector maintains the following columns:
 |``_message_valid``|      BOOLEAN|   True if the decoder could decode the message successfully for this row. When false, data columns mapped from the message should be treated as invalid|
 |``_message``|            VARCHAR|   Message bytes as an UTF-8 encoded string|
 |``_message_length``|     BIGINT|    Number of bytes in the message|
-|``_message_timestamp``|     BIGINT|    Approximate arrival time of the message (milliseconds since epoch)|
+|``_message_timestamp``|     TIMESTAMP|    Approximate arrival time of the message (milliseconds granularity)|
 |``_partition_key``|      VARCHAR|   Partition Key bytes as an UTF-8 encoded string|
 
 For tables without a table definition file, the ``_message_valid`` column will
