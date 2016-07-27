@@ -4,6 +4,10 @@ This is the StitchFix update of the presto-kinesis wiki.  This repository was cl
 
 Presto is made up of a series of connectors that allow it to work with multiple data sources (Hive being one of our primary ones here).  The Kinesis connector allows a Kinesis event stream to be used as a data source.  The Presto documentation contains a section that explains what is required to develop a connector: [Presto Dev Guide](https://prestodb.io/docs/current/develop.html).
 
+Please see the additional pages for details on specific topics, such as: 
+* [Table Definitions](https://github.com/stitchfix/presto-kinesis/wiki/Table-Definitions)
+* [Session Variables](https://github.com/stitchfix/presto-kinesis/wiki/Session-Variables)
+
 ## Changes in this version
 
 Git work branch: upgrade-148 (now merged into master and PR submitted to qubole)
