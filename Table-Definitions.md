@@ -6,7 +6,7 @@ must be mapped into columns to allow queries against the data.  The JSON table d
 take care of this mapping.
 
 These files can be stored in one of two places:
-* A defined location on Amazon S3
+* A defined location on Amazon S3 (At StitchFix we use: s3://stitchfix.aa.config/tools/presto-kinesis)
 * Local filesystem on each node
 We prefer the first choice, since it's easier to keep individual Presto nodes up to date.
 
@@ -66,6 +66,26 @@ Each field definition is a JSON object.  At a minimum, you'll want to provide a 
 There is no limit on the number of field descriptions for message.
 
 The ``name`` field is exposed to presto as the column name, while the ``mapping`` field is the portion of the message that gets mapped to that column.  For JSON object messages, this refers to the field name of an object, and can be a path that drills into the object structure of the message.  Additionally, you can map a field of the JSON object to a string column type, and if it is a more complex type (JSON array or JSON object) then the JSON itself will become the field value.
+
+## Adding other metadata
+
+It is possible to add other fields to the JSON object for documentation or other metadata.  These should be added as additional fields in the root object after the four main fields described above (tableName, schemaName, streamName, message) and not within those fields.  The extra fields will simply be ignored by the connector and it will only read the four fields it knows about. 
+
+    {
+        "tableName": ...,
+        "schemaName": ...,
+        "streamName": ...,
+        "message": {
+            "dataFormat": ...,
+            "field": [
+                ...
+            ]
+        },
+        "comment" : "This stream is used to capture new signups",
+        "client-meta": {
+            "color" : ...
+        }
+    }
 
 
 ## Example Mapping
