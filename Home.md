@@ -7,6 +7,7 @@ Presto is made up of a series of connectors that allow it to work with multiple 
 Please see the additional pages for details on specific topics, such as: 
 * [Table Definitions](https://github.com/stitchfix/presto-kinesis/wiki/Table-Definitions)
 * [Session Variables](https://github.com/stitchfix/presto-kinesis/wiki/Session-Variables)
+* [Connector Configuration](https://github.com/stitchfix/presto-kinesis/wiki/Connector-Configuration) - The bottom of this page lists the internal columns automatically added to all Kinesis "tables"
 
 ## Changes in this version
 
