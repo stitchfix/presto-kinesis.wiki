@@ -128,4 +128,20 @@ Following is a complete example using a JSON message.
 }
 ```
 
+## Debugging Table Definitions
+
+If you want to see what's going on with your table definition, you can query all the fields with the following:
+
+```sql
+SELECT * FROM kinesis.SCHEMA.TABLE LIMIT 10;
+```
+
+This will show all of the fields, including a bunch prefixed by an underscore, such as `_message` and `_shard_id`.  Most of these are self explanatory, but the one that's most useful is `_message`, which is what the `mapping` in the field definition refers to.  If you're having issues getting a field to show up, you can do something along the lines of the following to help figure it out:
+
+```sql
+-- assuming your mapping looks like PATH/TO/FIELD
+SELECT
+  PROBLEM_FIELD, json_extract_scalar(_message, '$.PATH.TO.FIELD') as PROBLEM_FIELD_msg, _message
+FROM kinesis.SCHEMA.TABLE LIMIT 10
+```
 
